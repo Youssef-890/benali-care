@@ -1,0 +1,61 @@
+﻿<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nouveau rendez-vous</title>
+  <th:block th:replace="~{fragments/head :: stylesheets}"></th:block>
+</head>
+<body>
+<div class="app-shell">
+  <th:block th:replace="~{fragments/nav :: sidebar}"></th:block>
+  <main class="main-content">
+    <h2 class="page-title">Nouveau rendez-vous</h2>
+    <div th:if="${errorMessage}" class="alert alert-danger" role="alert" th:text="${errorMessage}"></div>
+    <div th:if="${#lists.isEmpty(doctors)}" class="alert alert-warning" role="alert">
+      Aucun médecin disponible : le backend (API) ne répond pas ou la liste est vide. Démarrez le serveur sur le port 8083 et rechargez la page.
+    </div>
+    <div class="card p-4" th:if="${!#lists.isEmpty(doctors)}">
+      <form method="post" th:action="@{/appointments/add}" class="row g-3" id="appointmentForm">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+        <div class="col-md-6"><label class="form-label">Nom du patient</label><input name="patientName" class="form-control" required th:value="${patientName}"></div>
+        <div class="col-md-6"><label class="form-label">Téléphone</label><input name="patientPhone" class="form-control" required th:value="${patientPhone}"></div>
+        <div class="col-md-6"><label class="form-label">Date et heure</label><input type="datetime-local" id="appointmentDateUI" class="form-control" required th:value="${appointmentDateUi}"></div>
+        <input type="hidden" name="appointmentDate" id="appointmentDate" />
+        <div class="col-md-6"><label class="form-label">Médecin</label><select name="doctorId" id="doctorId" class="form-select" required>
+          <option value="" disabled th:selected="${doctorId == null}">— Sélectionnez un médecin —</option>
+          <option th:each="d : ${doctors}" th:value="${d.id}"
+            th:selected="${doctorId != null && doctorId == d.id}"
+            th:text="${d.firstName + ' ' + d.lastName + ' — ' + (d.specialty != null ? d.specialty.name : '')}"></option>
+        </select></div>
+        <div class="col-12 d-flex gap-2"><button class="btn btn-primary" type="submit">Enregistrer</button><a class="btn btn-outline-secondary" th:href="@{/appointments}">Annuler</a></div>
+      </form>
+    </div>
+  </main>
+</div>
+<script>
+  (function () {
+    var form = document.getElementById('appointmentForm');
+    if (!form) return;
+    form.addEventListener('submit', function (e) {
+      var ui = document.getElementById('appointmentDateUI').value;
+      var hidden = document.getElementById('appointmentDate');
+      var doc = document.getElementById('doctorId');
+      if (!ui || !String(ui).trim()) {
+        e.preventDefault();
+        alert('Veuillez choisir la date et l’heure du rendez-vous.');
+        return false;
+      }
+      if (doc && (!doc.value || doc.value === '')) {
+        e.preventDefault();
+        alert('Veuillez sélectionner un médecin.');
+        return false;
+      }
+      hidden.value = ui.length === 16 ? ui + ':00' : ui;
+    });
+  })();
+</script>
+</body>
+</html>
+
+

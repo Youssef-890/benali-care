@@ -1,0 +1,86 @@
+﻿{
+  "info": {
+    "name": "Benali Clinic API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key":"baseUrl","value":"http://localhost:8083/api"},
+    {"key":"doctorId","value":""},
+    {"key":"appointmentId","value":""}
+  ],
+  "item": [
+    {
+      "name":"1. Create Specialty Cardiologie",
+      "request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"url":"{{baseUrl}}/specialties","body":{"mode":"raw","raw":"{\"name\":\"Cardiologie\"}"}},
+      "event":[{"listen":"test","script":{"exec":["pm.expect([201,409]).to.include(pm.response.code);"]}}]
+    },
+    {
+      "name":"1. Create Specialty Dermatologie",
+      "request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"url":"{{baseUrl}}/specialties","body":{"mode":"raw","raw":"{\"name\":\"Dermatologie\"}"}},
+      "event":[{"listen":"test","script":{"exec":["pm.expect([201,409]).to.include(pm.response.code);"]}}]
+    },
+    {
+      "name":"1. Create Specialty Neurologie",
+      "request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"url":"{{baseUrl}}/specialties","body":{"mode":"raw","raw":"{\"name\":\"Neurologie\"}"}},
+      "event":[{"listen":"test","script":{"exec":["pm.expect([201,409]).to.include(pm.response.code);"]}}]
+    },
+
+    {
+      "name":"2. Create Doctor Safia Benali",
+      "request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"url":"{{baseUrl}}/doctors","body":{"mode":"raw","raw":"{\"firstName\":\"Safia\",\"lastName\":\"Benali\",\"phone\":\"0600000001\",\"specialty\":{\"id\":1}}"}},
+      "event":[{"listen":"test","script":{"exec":["pm.expect([201,409]).to.include(pm.response.code);","if(pm.response.code===201){pm.collectionVariables.set('doctorId', pm.response.json().id);} "]}}]
+    },
+    {
+      "name":"2. Create Doctor Mohamed Iraqi",
+      "request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"url":"{{baseUrl}}/doctors","body":{"mode":"raw","raw":"{\"firstName\":\"Mohamed\",\"lastName\":\"Iraqi\",\"phone\":\"0600000002\",\"specialty\":{\"id\":2}}"}},
+      "event":[{"listen":"test","script":{"exec":["pm.expect([201,409]).to.include(pm.response.code);"]}}]
+    },
+    {
+      "name":"2. Create Doctor Lina Seba",
+      "request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"url":"{{baseUrl}}/doctors","body":{"mode":"raw","raw":"{\"firstName\":\"Lina\",\"lastName\":\"Seba\",\"phone\":\"0600000003\",\"specialty\":{\"id\":3}}"}},
+      "event":[{"listen":"test","script":{"exec":["pm.expect([201,409]).to.include(pm.response.code);"]}}]
+    },
+
+    {
+      "name":"3. List Doctors includes Specialty",
+      "request":{"method":"GET","url":"{{baseUrl}}/doctors"},
+      "event":[{"listen":"test","script":{"exec":["pm.response.to.have.status(200);","const doctors = pm.response.json();","pm.expect(doctors.length).to.be.greaterThan(0);","pm.expect(doctors[0]).to.have.property('specialty');","if(!pm.collectionVariables.get('doctorId')){pm.collectionVariables.set('doctorId', doctors[0].id);} "]}}]
+    },
+
+    {
+      "name":"4. Create Appointment 2026-05-10 10:00",
+      "request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"url":"{{baseUrl}}/appointments","body":{"mode":"raw","raw":"{\"patientName\":\"Fatima Zohra El Amrani\",\"patientPhone\":\"0611111111\",\"appointmentDate\":\"2026-05-10T10:00:00\",\"doctor\":{\"id\":{{doctorId}}}}"}},
+      "event":[{"listen":"test","script":{"exec":["pm.response.to.have.status(201);","pm.collectionVariables.set('appointmentId', pm.response.json().id);"]}}]
+    },
+    {
+      "name":"5. Duplicate Appointment same slot -> 409",
+      "request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"url":"{{baseUrl}}/appointments","body":{"mode":"raw","raw":"{\"patientName\":\"Second Patient\",\"patientPhone\":\"0622222222\",\"appointmentDate\":\"2026-05-10T10:00:00\",\"doctor\":{\"id\":{{doctorId}}}}"}},
+      "event":[{"listen":"test","script":{"exec":["pm.response.to.have.status(409);"]}}]
+    },
+    {
+      "name":"6. Set Appointment Status DONE",
+      "request":{"method":"PUT","header":[{"key":"Content-Type","value":"application/json"}],"url":"{{baseUrl}}/appointments/{{appointmentId}}/status","body":{"mode":"raw","raw":"{\"status\":\"DONE\"}"}},
+      "event":[{"listen":"test","script":{"exec":["pm.response.to.have.status(200);"]}}]
+    },
+    {
+      "name":"7. Try status CANCELLED after DONE -> 400",
+      "request":{"method":"PUT","header":[{"key":"Content-Type","value":"application/json"}],"url":"{{baseUrl}}/appointments/{{appointmentId}}/status","body":{"mode":"raw","raw":"{\"status\":\"CANCELLED\"}"}},
+      "event":[{"listen":"test","script":{"exec":["pm.response.to.have.status(400);"]}}]
+    },
+    {
+      "name":"8. Create Appointment in Past -> 400",
+      "request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"url":"{{baseUrl}}/appointments","body":{"mode":"raw","raw":"{\"patientName\":\"Past Patient\",\"patientPhone\":\"0633333333\",\"appointmentDate\":\"2020-01-01T10:00:00\",\"doctor\":{\"id\":{{doctorId}}}}"}},
+      "event":[{"listen":"test","script":{"exec":["pm.response.to.have.status(400);"]}}]
+    },
+    {
+      "name":"9. Delete Doctor with Appointments -> 409",
+      "request":{"method":"DELETE","url":"{{baseUrl}}/doctors/{{doctorId}}"},
+      "event":[{"listen":"test","script":{"exec":["pm.response.to.have.status(409);"]}}]
+    },
+    {
+      "name":"10. List Appointments by Date",
+      "request":{"method":"GET","url":"{{baseUrl}}/appointments/date?date=2026-05-10"},
+      "event":[{"listen":"test","script":{"exec":["pm.response.to.have.status(200);","pm.expect(Array.isArray(pm.response.json())).to.eql(true);"]}}]
+    }
+  ]
+}

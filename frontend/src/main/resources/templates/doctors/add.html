@@ -1,0 +1,30 @@
+﻿<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ajouter médecin</title>
+  <th:block th:replace="~{fragments/head :: stylesheets}"></th:block>
+</head>
+<body>
+<div class="app-shell">
+  <th:block th:replace="~{fragments/nav :: sidebar}"></th:block>
+  <main class="main-content">
+    <h2 class="page-title">Nouveau médecin</h2>
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+    <div class="card p-4">
+      <form method="post" th:action="@{/doctors/add}" class="row g-3">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+        <div class="col-md-6"><label class="form-label">Prénom</label><input name="firstName" class="form-control" required></div>
+        <div class="col-md-6"><label class="form-label">Nom</label><input name="lastName" class="form-control" required></div>
+        <div class="col-md-6"><label class="form-label">Téléphone</label><input name="phone" class="form-control" required></div>
+        <div class="col-md-6"><label class="form-label">Spécialité</label><select name="specialtyId" class="form-select" required><option th:each="s : ${specialties}" th:value="${s.id}" th:text="${s.name}"></option></select></div>
+        <div class="col-12 d-flex gap-2"><button class="btn btn-primary">Enregistrer</button><a class="btn btn-outline-secondary" href="/doctors">Annuler</a></div>
+      </form>
+    </div>
+  </main>
+</div>
+</body>
+</html>
+
+

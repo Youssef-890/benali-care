@@ -1,0 +1,201 @@
+﻿<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tableau de bord — Benali Care</title>
+  <th:block th:replace="~{fragments/head :: stylesheets}"></th:block>
+</head>
+<body>
+<div class="app-shell">
+  <th:block th:replace="~{fragments/nav :: sidebar}"></th:block>
+
+  <main class="main-content dashboard-page">
+    <header class="dashboard-page__head mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-2">
+        <h2 class="page-title mb-0">Tableau de bord</h2>
+        <div class="d-flex flex-wrap align-items-center justify-content-end gap-3">
+          <th:block th:replace="~{fragments/nav :: page-actions}"></th:block>
+        <p class="dashboard-clock text-muted small mb-0 text-md-end"
+           th:title="|Fuseau : ${#strings.defaultString(clinicTimeZoneLabel, 'Tétouan (Maroc)')}|">
+          <span class="text-uppercase dashboard-clock__label">Heure clinique</span>
+          <span id="benali-dashboard-clock" class="fw-semibold text-dark ms-1"
+                th:text="${benaliClockTime}"
+                th:attr="data-timezone=${benaliTimeZoneId}">14:30</span>
+          <span class="ms-1" th:text="|(${#strings.defaultString(clinicTimeZoneLabel, 'Tétouan (Maroc)')})|">(Tétouan (Maroc))</span>
+        </p>
+        </div>
+        <script>
+          (function () {
+            var el = document.getElementById('benali-dashboard-clock');
+            if (!el) return;
+            var tz = el.getAttribute('data-timezone') || 'Africa/Casablanca';
+            function refresh() {
+              try {
+                el.textContent = new Intl.DateTimeFormat('fr-FR', {
+                  hour: '2-digit', minute: '2-digit', hour12: false, timeZone: tz
+                }).format(new Date());
+              } catch (e) { /* garde th:text */ }
+            }
+            refresh();
+            setInterval(refresh, 30000);
+          })();
+        </script>
+      </div>
+      <p class="dashboard-welcome mb-0">
+        <span class="dashboard-welcome-full" th:text="${welcomeSentence}">Bienvenue, nous sommes le mercredi 1 janvier 2026.</span>
+      </p>
+    </header>
+
+    <!-- Synthèse : 6 indicateurs -->
+    <section class="mb-4" aria-label="Indicateurs">
+      <h3 class="dashboard-section-title">Synthèse clinique</h3>
+      <div class="row g-3 dashboard-kpi-row" id="dashboard-kpi-root">
+        <div class="col-6 col-md-4 col-xl-2">
+          <div class="card p-3 h-100 kpi-card dashboard-kpi-card">
+            <div class="metric-title">Médecins</div>
+            <div class="metric-value kpi-numeric js-kpi-val" th:text="${doctorCount}">0</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+          <div class="card p-3 h-100 kpi-card dashboard-kpi-card">
+            <div class="metric-title">RDV aujourd'hui</div>
+            <div class="metric-value kpi-numeric js-kpi-val" th:text="${todayRdvCount}">0</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+          <div class="card p-3 h-100 kpi-card dashboard-kpi-card">
+            <div class="metric-title">En attente · planifiés</div>
+            <div class="metric-value kpi-numeric text-primary js-kpi-val" th:text="${scheduledCount}">0</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+          <div class="card p-3 h-100 kpi-card dashboard-kpi-card">
+            <div class="metric-title">Annulés (total)</div>
+            <div class="metric-value kpi-numeric text-danger js-kpi-val" th:text="${cancelledCount}">0</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+          <div class="card p-3 h-100 kpi-card dashboard-kpi-card">
+            <div class="metric-title">Annulés · ce mois-ci</div>
+            <div class="metric-value kpi-numeric text-danger kpi-card--amber js-kpi-val" th:text="${annulesCeMois}">0</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+          <div class="card p-3 h-100 kpi-card dashboard-kpi-card">
+            <div class="metric-title">RDV · ce mois-ci</div>
+            <div class="metric-value kpi-numeric js-kpi-val" th:text="${rdvCeMois}">0</div>
+          </div>
+        </div>
+      </div>
+      <script th:inline="javascript">
+        (function () {
+          var vals = [
+            /*[[${doctorCount}]]*/ 0,
+            /*[[${todayRdvCount}]]*/ 0,
+            /*[[${scheduledCount}]]*/ 0,
+            /*[[${cancelledCount}]]*/ 0,
+            /*[[${annulesCeMois}]]*/ 0,
+            /*[[${rdvCeMois}]]*/ 0
+          ];
+          var row = document.getElementById('dashboard-kpi-root');
+          if (!row) return;
+          var cells = row.querySelectorAll('.js-kpi-val');
+          for (var i = 0; i < cells.length && i < vals.length; i++) {
+            var v = vals[i];
+            cells[i].textContent = v === null || v === undefined ? '0' : String(v);
+          }
+        })();
+      </script>
+    </section>
+
+    <div class="row g-4 align-items-start">
+      <div class="col-lg-6">
+        <div class="card p-0 h-100 dashboard-doctors-card">
+          <div class="card-header border-0 bg-transparent px-4 pt-4 pb-2">
+            <h5 class="mb-1">Médecins</h5>
+            <p class="text-muted small mb-0">
+              Liste des médecins —
+              <th:block th:if="${doctorCount > 1}">
+                <strong th:text="${doctorCount}">0</strong> médecins enregistrés dans la clinique.
+              </th:block>
+              <th:block th:unless="${doctorCount > 1}">
+                <strong th:text="${doctorCount}">0</strong> médecin enregistré dans la clinique.
+              </th:block>
+            </p>
+          </div>
+          <div class="card-body px-4 pb-4 pt-0">
+            <div class="dashboard-doctors-scroll">
+              <th:block th:if="${doctorCount == 0}">
+                <p class="text-muted mb-0">Aucun médecin disponible.</p>
+              </th:block>
+              <div class="row g-3" th:if="${doctorCount > 0}">
+                <div class="col-12 col-md-6" th:each="d : ${doctorsPreview}">
+                  <div class="doctor-tile">
+                    <div class="doctor-tile__head">
+                      <div class="doctor-tile__avatar-wrap doctor-tile__avatar-wrap--sm">
+                        <th:block th:replace="~{fragments/doctor :: avatar(firstName=${d.firstName}, lastName=${d.lastName})}"></th:block>
+                      </div>
+                      <div class="doctor-tile__body">
+                        <div class="doctor-tile__name" th:text="|Dr. ${d.firstName} ${d.lastName}|">Dr.</div>
+                        <div class="doctor-tile__spec" th:text="${d.specialty != null ? d.specialty.name : 'Spécialité —'}">Spécialité</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mt-3" th:if="${doctorCount > 0}">
+              <a href="/doctors" class="btn btn-outline-primary btn-sm">Voir tous les médecins</a>
+              <a href="/doctors/add" class="btn btn-primary btn-sm ms-2">+ Ajouter un médecin</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <div>
+              <h5 class="mb-0">Rendez-vous du jour</h5>
+              <small class="text-muted" th:text="|${todayRdvCount} rendez-vous prévu(s) aujourd'hui|">0 RDV</small>
+            </div>
+            <a href="/appointments" class="btn btn-sm btn-outline-primary">Voir tout</a>
+          </div>
+          <div class="table-responsive">
+            <table class="table align-middle mb-0">
+              <thead>
+                <tr><th>Heure</th><th>Patient</th><th>Médecin</th><th>Statut</th></tr>
+              </thead>
+              <tbody>
+                <tr th:if="${#lists.isEmpty(todayAppointments)}">
+                  <td colspan="4" class="text-center text-muted py-4">Aucun rendez-vous pour aujourd'hui.</td>
+                </tr>
+                <tr th:each="a : ${todayAppointments}">
+                  <td class="text-nowrap fw-semibold"
+                      th:text="${a.appointmentDate != null ? #temporals.format(a.appointmentDate, 'HH:mm') : '—'}">10:30</td>
+                  <td th:text="${a.patientName}"></td>
+                  <td>
+                    <div class="doctor-cell-name doctor-cell-name--compact" th:if="${a.doctor != null}">
+                      <th:block th:replace="~{fragments/doctor :: avatar(firstName=${a.doctor.firstName}, lastName=${a.doctor.lastName})}"></th:block>
+                      <span class="doctor-cell-name__text" th:text="|${a.doctor.firstName} ${a.doctor.lastName}|">—</span>
+                    </div>
+                    <span th:if="${a.doctor == null}" class="text-muted">—</span>
+                  </td>
+                  <td>
+                    <th:block th:replace="~{fragments/appointment-status :: badge(${a.status})}"></th:block>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="mt-3 pt-3 border-top">
+            <a href="/appointments/add" class="btn btn-primary btn-sm">+ Nouveau rendez-vous</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

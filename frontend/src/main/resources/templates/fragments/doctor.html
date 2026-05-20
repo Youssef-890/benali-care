@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--
+  Avatar profil médecin : initiales dans un cercle (charte or Benali).
+-->
+<th:block th:fragment="avatar (firstName, lastName)"
+          th:with="i1=${firstName != null and !#strings.isEmpty(firstName)} ? ${#strings.substring(#strings.toUpperCase(firstName), 0, 1)} : '?',
+                i2=${lastName != null and !#strings.isEmpty(lastName)} ? ${#strings.substring(#strings.toUpperCase(lastName), 0, 1)} : '',
+                full=${(firstName != null ? firstName : '') + ' ' + (lastName != null ? lastName : '')},
+                label=${#strings.isEmpty(#strings.trim(full)) ? 'Médecin' : #strings.trim(full)}">
+  <span class="doctor-avatar"
+        role="img"
+        th:attr="aria-label=${label}"
+        th:text="|${i1}${i2}|">?</span>
+</th:block>
+</body>
+</html>

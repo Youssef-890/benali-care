@@ -1,0 +1,82 @@
+﻿<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login - Benali Care</title>
+  <th:block th:replace="~{fragments/head :: stylesheets}"></th:block>
+</head>
+<body>
+<div class="login-wrap">
+  <div class="card p-4 login-card">
+    <h3 class="mb-1 text-center">Benali Care</h3>
+    <p class="text-center text-muted mb-4">Connexion sécurisée · accès réservé</p>
+
+    <div th:if="${param.error}" class="alert alert-danger">Identifiants invalides.</div>
+    <div th:if="${param.logout}" class="alert alert-success">Déconnexion réussie.</div>
+
+    <form method="post" th:action="@{/login}" class="row g-3" id="loginForm">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+      <div class="col-12">
+        <label class="form-label">Rôle</label>
+        <select id="roleSelect" class="form-select">
+          <option value="">Choisir un rôle</option>
+          <option value="ADMIN">ADMIN</option>
+          <option value="SECRETAIRE">SECRETAIRE</option>
+        </select>
+      </div>
+      <div class="col-12">
+        <label class="form-label">Nom d'utilisateur</label>
+        <input type="text" name="username" id="username" class="form-control" required>
+      </div>
+      <div class="col-12">
+        <label class="form-label">Mot de passe</label>
+        <input type="password" name="password" id="password" class="form-control" required>
+      </div>
+      <div class="col-12 d-flex gap-2">
+        <button class="btn btn-outline-secondary w-50" type="button" onclick="fillRole('ADMIN')">Admin</button>
+        <button class="btn btn-outline-secondary w-50" type="button" onclick="fillRole('SECRETAIRE')">Secrétaire</button>
+      </div>
+      <div class="col-12 d-grid">
+        <button class="btn btn-primary" type="submit">Se connecter</button>
+      </div>
+    </form>
+
+    <hr>
+    <small class="text-muted d-block mb-1">Comptes de démonstration :</small>
+    <small class="text-muted d-block">ADMIN — <code>admin</code> / <code>admin123</code></small>
+    <small class="text-muted d-block mb-3">Secrétaire — <code>secretaire</code> / <code>secret123</code></small>
+
+    <details class="login-bonus-panel border rounded p-3 bg-light">
+      <summary class="fw-semibold cursor-pointer">Bonus Spring Security</summary>
+      <ul class="small text-muted mb-0 mt-2 ps-3">
+        <li>Authentification par formulaire (<strong>session</strong>) avec utilisateurs en mémoire.</li>
+        <li>Mots de passe hashés avec <strong>BCrypt</strong> (<code>BCryptPasswordEncoder</code>).</li>
+        <li>Contrôle d’accès par <strong>rôles</strong> : <code>ROLE_ADMIN</code> (médecins, spécialités, RDV) et <code>ROLE_SECRETAIRE</code> (RDV).</li>
+        <li>Protection <strong>CSRF</strong> sur les formulaires (jeton inclus dans ce formulaire de connexion).</li>
+        <li>Déconnexion sécurisée via <code>POST /logout</code> depuis l’application.</li>
+      </ul>
+    </details>
+  </div>
+</div>
+<script>
+  function fillRole(role) {
+    const roleSelect = document.getElementById('roleSelect');
+    const username = document.getElementById('username');
+    const password = document.getElementById('password');
+    roleSelect.value = role;
+    if (role === 'ADMIN') {
+      username.value = 'admin';
+      password.value = 'admin123';
+    } else if (role === 'SECRETAIRE') {
+      username.value = 'secretaire';
+      password.value = 'secret123';
+    }
+  }
+
+  document.getElementById('roleSelect').addEventListener('change', function () {
+    if (this.value) fillRole(this.value);
+  });
+</script>
+</body>
+</html>

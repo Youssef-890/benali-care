@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Paramètres — Benali Care</title>
+  <th:block th:replace="~{fragments/head :: stylesheets}"></th:block>
+</head>
+<body>
+<div class="app-shell">
+  <th:block th:replace="~{fragments/nav :: sidebar}"></th:block>
+  <main class="main-content settings-page">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+      <div>
+        <h2 class="page-title mb-1">Paramètres</h2>
+        <p class="text-muted small mb-0">Personnalisez l’affichage et consultez les informations de la clinique.</p>
+      </div>
+      <th:block th:replace="~{fragments/nav :: page-actions}"></th:block>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm lux-settings-card h-100">
+          <div class="card-body p-4">
+            <h3 class="h6 text-uppercase text-muted letter-spacing mb-3">Affichage</h3>
+            <p class="small text-muted mb-3">Ces options sont enregistrées dans votre navigateur (appareil local).</p>
+            <div class="form-check form-switch mb-3">
+              <input class="form-check-input" type="checkbox" id="prefReducedMotion" aria-describedby="helpReduced">
+              <label class="form-check-label fw-medium" for="prefReducedMotion">Réduire les animations</label>
+              <div id="helpReduced" class="form-text">Transitions et effets plus discrets (accessibilité).</div>
+            </div>
+            <div class="form-check form-switch mb-3">
+              <input class="form-check-input" type="checkbox" id="prefCompact" aria-describedby="helpCompact">
+              <label class="form-check-label fw-medium" for="prefCompact">Barre latérale compacte</label>
+              <div id="helpCompact" class="form-text">Liens et espacements un peu plus serrés.</div>
+            </div>
+            <div class="form-check form-switch mb-0">
+              <input class="form-check-input" type="checkbox" id="prefHighContrast" aria-describedby="helpContrast">
+              <label class="form-check-label fw-medium" for="prefHighContrast">Contraste renforcé</label>
+              <div id="helpContrast" class="form-text">Textes et bordures du tableau de bord plus nets.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm lux-settings-card h-100">
+          <div class="card-body p-4">
+            <h3 class="h6 text-uppercase text-muted letter-spacing mb-3">Clinique</h3>
+            <dl class="row small mb-0">
+              <dt class="col-sm-4 text-muted">Fuseau horaire</dt>
+              <dd class="col-sm-8 mb-2">
+                <span class="fw-semibold" th:text="${benaliTimeZoneId}">Africa/Casablanca</span>
+                <span class="text-muted"> — </span>
+                <span th:text="${clinicTimeZoneLabel}">Tétouan (Maroc)</span>
+              </dd>
+              <dt class="col-sm-4 text-muted">Heure locale</dt>
+              <dd class="col-sm-8 mb-0">
+                <span id="settings-live-clock" class="fw-semibold" th:text="${benaliClockTime}">14:30</span>
+                <span class="text-muted ms-1">(rafraîchie en direct)</span>
+              </dd>
+            </dl>
+            <script th:inline="javascript">
+              (function () {
+                var el = document.getElementById('settings-live-clock');
+                if (!el) return;
+                var tz = /*[[${benaliTimeZoneId}]]*/ 'Africa/Casablanca';
+                function tick() {
+                  try {
+                    el.textContent = new Intl.DateTimeFormat('fr-FR', {
+                      hour: '2-digit', minute: '2-digit', second: '2-digit',
+                      hour12: false, timeZone: tz
+                    }).format(new Date());
+                  } catch (e) {}
+                }
+                tick();
+                setInterval(tick, 1000);
+              })();
+            </script>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm lux-settings-card h-100">
+          <div class="card-body p-4">
+            <h3 class="h6 text-uppercase text-muted letter-spacing mb-3">Raccourcis</h3>
+            <div class="d-flex flex-wrap gap-2">
+              <a class="btn btn-outline-primary btn-sm" th:href="@{/}">Tableau de bord</a>
+              <a class="btn btn-outline-primary btn-sm" th:href="@{/appointments}">Rendez-vous</a>
+              <a class="btn btn-outline-primary btn-sm" th:href="@{/appointments/add}">Nouveau RDV</a>
+              <a class="btn btn-outline-primary btn-sm" th:href="@{/doctors}" th:if="${isAdmin}">Médecins</a>
+              <a class="btn btn-outline-primary btn-sm" th:href="@{/specialties}" th:if="${isAdmin}">Spécialités</a>
+            </div>
+            <p class="small text-muted mt-3 mb-0">Les liens médecins et spécialités ne s’affichent que pour les administrateurs.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="card border-0 shadow-sm lux-settings-card h-100">
+          <div class="card-body p-4">
+            <h3 class="h6 text-uppercase text-muted letter-spacing mb-3">À propos</h3>
+            <p class="mb-1"><span class="text-muted">Application</span> — <span class="fw-semibold" th:text="${appDisplayName}">benali-care</span></p>
+            <p class="mb-3"><span class="text-muted">Version</span> — <span class="fw-semibold" th:text="${appReleaseVersion}">1.0.0</span></p>
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="window.print()">Imprimer cette page</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section id="aide" class="card border-0 shadow-sm lux-settings-card mt-4">
+      <div class="card-body p-4">
+        <h3 class="h6 text-uppercase text-muted letter-spacing mb-3">Aide</h3>
+        <ul class="small mb-0 ps-3">
+          <li class="mb-2"><strong>Administrateur</strong> : accès aux médecins, spécialités et rendez-vous.</li>
+          <li class="mb-2"><strong>Secrétaire</strong> : consultation et gestion des rendez-vous.</li>
+          <li class="mb-2">Les préférences d’affichage sont stockées localement : elles suivent ce navigateur, pas votre compte.</li>
+          <li class="mb-0">API backend par défaut : port <code>8083</code> ; cette interface : port <code>8084</code>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <script th:inline="javascript">
+      (function () {
+        var KEY_MOTION = 'benali_pref_reduced_motion';
+        var KEY_COMPACT = 'benali_pref_compact';
+        var KEY_CONTRAST = 'benali_pref_high_contrast';
+
+        function get(key) {
+          try { return localStorage.getItem(key) === '1'; } catch (e) { return false; }
+        }
+        function set(key, on) {
+          try {
+            if (on) localStorage.setItem(key, '1');
+            else localStorage.removeItem(key);
+          } catch (e) {}
+          document.dispatchEvent(new CustomEvent('benali-prefs-changed'));
+        }
+
+        var elM = document.getElementById('prefReducedMotion');
+        var elC = document.getElementById('prefCompact');
+        var elH = document.getElementById('prefHighContrast');
+        if (elM) { elM.checked = get(KEY_MOTION); elM.addEventListener('change', function () { set(KEY_MOTION, elM.checked); }); }
+        if (elC) { elC.checked = get(KEY_COMPACT); elC.addEventListener('change', function () { set(KEY_COMPACT, elC.checked); }); }
+        if (elH) { elH.checked = get(KEY_CONTRAST); elH.addEventListener('change', function () { set(KEY_CONTRAST, elH.checked); }); }
+      })();
+    </script>
+  </main>
+</div>
+</body>
+</html>

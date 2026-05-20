@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Libellé français du statut (valeur API inchangée) -->
+<th:block th:fragment="label(status)">
+  <th:block th:if="${status != null and #strings.equals(status, 'SCHEDULED')}">Planifié</th:block>
+  <th:block th:if="${status != null and #strings.equals(status, 'DONE')}">Consultation terminée</th:block>
+  <th:block th:if="${status != null and #strings.equals(status, 'CANCELLED')}">Rendez-vous annulé</th:block>
+  <th:block th:if="${status == null or (!#strings.equals(status, 'SCHEDULED') and !#strings.equals(status, 'DONE') and !#strings.equals(status, 'CANCELLED'))}"
+            th:text="${status}">—</th:block>
+</th:block>
+
+<span th:fragment="badge(status)"
+      class="badge-status"
+      th:classappend="${status == 'SCHEDULED' ? ' status-scheduled' : (status == 'DONE' ? ' status-done' : ' status-cancelled')}">
+  <th:block th:replace="~{fragments/appointment-status :: label(${status})}"></th:block>
+</span>
+</body>
+</html>

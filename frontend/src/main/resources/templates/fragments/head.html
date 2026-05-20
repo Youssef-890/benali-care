@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Fragment commun : Bootstrap + feuille premium (URLs résolues côté serveur) -->
+<th:block th:fragment="stylesheets">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&amp;display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link th:href="@{/css/app.css}" rel="stylesheet">
+  <script defer th:src="@{/js/preferences.js}"></script>
+  <!-- Styles critiques : rendu premium même si app.css est en cache / bloqué -->
+  <style id="benali-critical-css">
+    :root { --lux-sidebar-w: 312px; --lux-ink: #141821; --lux-cream: #faf8f5; --lux-gold-light: #d4bc8e;
+      --font-ui: "DM Sans", system-ui, sans-serif; --font-display: "Cormorant Garamond", Georgia, serif; }
+    body { margin: 0; background: var(--lux-cream); color: var(--lux-ink); font-family: var(--font-ui); }
+    .app-shell { min-height: 100vh; }
+    .lux-sidebar { width: var(--lux-sidebar-w); position: fixed; left: 0; top: 0; min-height: 100vh; z-index: 1030;
+      background: linear-gradient(175deg, #0c111d 0%, #1a2235 55%, #121a2e 100%);
+      border-right: 1px solid rgba(201, 168, 108, 0.22);
+      box-shadow: 0 24px 64px rgba(15, 23, 42, 0.12); }
+    .lux-sidebar__inner { position: relative; display: flex; flex-direction: column; height: 100vh;
+      padding: 1.75rem 1.15rem 1.25rem; overflow-y: auto; }
+    .lux-brand { display: flex; align-items: center; gap: 0.85rem; text-decoration: none; color: inherit; margin-bottom: 1.5rem; }
+    .lux-brand__mark { flex-shrink: 0; width: 46px; height: 46px; border-radius: 14px;
+      background: linear-gradient(135deg, #c9a86c, #e8d5b0, #b8956c); display: flex; align-items: center;
+      justify-content: center; font-family: var(--font-display); font-weight: 700; font-size: 1rem; color: #0c111d; }
+    .lux-brand__text { font-family: var(--font-display); font-size: 1.35rem; font-weight: 600; color: #fff; line-height: 1.15; }
+    .lux-brand__text small { display: block; margin-top: 0.2rem; font-family: var(--font-ui); font-size: 0.62rem;
+      font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--lux-gold-light); }
+    .lux-nav__label { font-family: var(--font-ui); font-size: 0.62rem; font-weight: 700; letter-spacing: 0.22em;
+      text-transform: uppercase; color: rgba(255, 255, 255, 0.38); margin: 1.15rem 0 0.45rem 0.55rem; }
+    .lux-nav__group:first-of-type .lux-nav__label { padding-top: 0; }
+    .lux-nav__link { display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.62rem 0.85rem; margin-bottom: 0.15rem;
+      border-radius: 12px; font-size: 0.875rem; font-weight: 500; color: rgba(232, 238, 252, 0.82);
+      text-decoration: none; border: 1px solid transparent; transition: background 0.2s, border-color 0.2s; }
+    .lux-nav__link:hover { color: #fff; background: rgba(255, 255, 255, 0.06); border-color: rgba(201, 168, 108, 0.22); }
+    .lux-nav__link.is-active { color: #fff; background: linear-gradient(95deg, rgba(201, 168, 108, 0.28), rgba(255, 255, 255, 0.05));
+      border-color: rgba(201, 168, 108, 0.42); box-shadow: inset 3px 0 0 var(--lux-gold-light); }
+    .lux-nav__ico { flex-shrink: 0; width: 36px; height: 36px; border-radius: 10px; background: rgba(255, 255, 255, 0.06);
+      display: flex; align-items: center; justify-content: center; color: rgba(232, 238, 252, 0.88); }
+    .lux-sidebar__foot { margin-top: auto; padding-top: 1.25rem; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+    .lux-btn-logout { width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+      font-size: 0.78rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; padding: 0.65rem 1rem;
+      border-radius: 12px; border: 1px solid rgba(201, 168, 108, 0.38); background: rgba(255, 255, 255, 0.07);
+      color: rgba(255, 255, 255, 0.94); cursor: pointer; }
+    .lux-sidebar__guest { display: block; text-align: center; margin-top: 0.85rem; font-size: 0.75rem;
+      color: rgba(255, 255, 255, 0.38); text-decoration: none; }
+    .main-content { margin-left: var(--lux-sidebar-w); padding: 2.5rem 2.75rem 3rem; max-width: 1440px; }
+    .lux-nav-toggle { display: none; position: fixed; top: 1rem; left: 1rem; z-index: 1040; width: 48px; height: 48px;
+      align-items: center; justify-content: center; border-radius: 14px; border: 1px solid rgba(201, 168, 108, 0.35);
+      background: linear-gradient(165deg, #fff, var(--lux-cream)); box-shadow: 0 12px 40px rgba(15, 23, 42, 0.1); cursor: pointer; }
+    .lux-nav-backdrop { display: none; position: fixed; inset: 0; z-index: 1025; background: rgba(15, 23, 42, 0.45); opacity: 0; pointer-events: none; }
+    body.lux-nav-open .lux-nav-backdrop { opacity: 1; pointer-events: auto; }
+    @media (max-width: 991px) {
+      .lux-nav-toggle { display: inline-flex; }
+      .lux-nav-backdrop { display: block; }
+      .lux-sidebar { transform: translateX(-105%); transition: transform 0.32s ease; width: min(300px, 88vw); }
+      body.lux-nav-open .lux-sidebar { transform: translateX(0); }
+      body.lux-nav-open { overflow: hidden; }
+      .main-content { margin-left: 0; padding: 5rem 1.25rem 2rem; }
+    }
+    /* KPI dashboard */
+    .dashboard-kpi-row .dashboard-kpi-card .metric-value.kpi-numeric {
+      position: relative; z-index: 1;
+      font-family: var(--font-ui, system-ui, sans-serif) !important;
+      font-size: 2rem !important; font-weight: 700 !important; min-height: 2.25rem;
+      display: block !important; opacity: 1 !important; visibility: visible !important;
+    }
+  </style>
+</th:block>
+</body>
+</html>
